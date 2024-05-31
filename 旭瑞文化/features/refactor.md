@@ -24,16 +24,17 @@
 
   class ActualClass
   {
+    use Trait;
     public static $config = [];
   }
   ```
 
-  - 除 `PearlExchangeService` 跟 `act_generator` 外使用到這個trait的都是活動class, 需要重新思考他是不是需要是一個trait, 或是abstract class?
+  - 除不多的共用service外使用到這個trait的都是活動class, 需要重新思考他是不是需要是一個trait, 或是abstract class?
 - naming
   - SECONDS => 其實是使用到相關 redis key 的 expire time
   - variable內有一些數字，容易看了不知道在表達什麼
   - PROM_LIMIT => 省略了幾個字但提高誤導機率
-- 同檔活動的多個sub活動都寫在同個活動class => 鑑於既有autoRoute架構，建議保留活動class以及entry point，sub活動獨立class，交由活動 class 的 entry point去 trigger/控制flow
+- 同檔活動的多個sub活動都寫在同個活動class => 鑑於既有autoRoute架構，建議保留活動class以及entrypoint，sub活動獨立class，交由活動 class 的 entry point去 trigger/控制flow
 
 
 ## core concept:
@@ -52,7 +53,7 @@ graph TD;
 ```
 
 
-## 新增檔案:
+## 新增檔案/資料夾:
 - 共用
   - Constants
   - Dataclasses
@@ -67,7 +68,7 @@ graph TD;
     - Repositories(should be removed)
 
 
-## 問題1:
+## 問題:
 CoreServices 使用到根據活動客製化的 Configs/RedisKeys 時，若使用動態綁定class/instance到CoreService的static variable上
 - 優
   - 能保持原本理想的結構
@@ -90,3 +91,110 @@ Services 繼承 CoreServices，CoreServices內就能使用 static::xxx
 - 剩下的優先順序:
   - 商業邏輯慢慢拆出去
   - 剩下再討論
+- self-made DI to solve the problem above
+
+
+## final version(example)
+```PHP
+
+class ActivityConfig
+{
+  // ...
+}
+
+
+class RedisKey extends BaseRedisKey
+{
+  // ...
+}
+
+class ActivityCoreService
+{
+  private $configGetter, $redisKeyGetter;
+  public function __construct($configGetter, $redisKeyGetter)
+  {
+      $this->configGetter = $configGetter;
+      $this->redisKeyGetter = $redisKeyGetter;
+  }
+
+  // ...
+}
+
+class SubActivityService
+{
+    private $redisDb = null;
+
+    /** @var ActivityConfig $configGetter */
+    private $configGetter;
+    /** @var RedisKey $redisKeyGetter */
+    private $redisKeyGetter;
+    /** @var ActivityCoreService $coreService */
+    private $coreService;
+
+    public function __construct(
+      ActivityConfig $configGetter,
+      RedisKey $redisKeyGetter,
+      ActivityCoreService $coreService
+    ) {
+      $this->configGetter = $configGetter;
+      $this->redisKeyGetter = $redisKeyGetter;
+      $this->coreService = $coreService;
+    }
+
+    // ...
+}
+
+
+class ActualActivityClass
+{
+  // self-made DI
+  private static $instance = null;
+  /** @var ActivityConfig $configGetter */
+  private $configGetter;
+  /** @var RedisKey $redisKeyGetter */
+  private $redisKeyGetter;
+  /** @var SubActivityService $service */
+  private $service;
+  /** @var ActivityCoreService $coreService */
+  private $coreService;
+
+  private function __construct(
+    $configGetter,
+    $redisKeyGetter,
+    SubActivityService $service,
+    ActivityCoreService $coreService
+  ) {
+    $this->configGetter = $configGetter;
+    $this->redisKeyGetter = $redisKeyGetter;
+    $this->service = $service;
+    $this->coreService = $coreService;
+  }
+
+  public static function getInstance(): self
+  {
+    if (!is_null(self::$instance)) {
+        return self::$instance;
+    }
+
+    $configGetter = new ActivityConfig();
+    $redisKeyGetter = new RedisKey();
+    $coreService = new ActivityCoreService(
+        $configGetter,
+        $redisKeyGetter
+    );
+    self::$instance = new self(
+        $configGetter,
+        $redisKeyGetter,
+        new SubActivityService(
+            $configGetter,
+            $redisKeyGetter,
+            $coreService
+        ),
+        $coreService
+    );
+    return self::$instance;
+  }
+}
+
+
+```
