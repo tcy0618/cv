@@ -95,7 +95,7 @@
     text(fill: muted, size: 8.5pt)[用過],
   ),
   table.hline(stroke: 0.4pt + luma(200)),
-  ..skill-row[語言][PHP、TypeScript、Python][JavaScript（Node.js）、SQL、Shell script],
+  ..skill-row[語言][TypeScript（Node.js）、PHP、Python][JavaScript、SQL、Shell script],
   ..skill-row[框架][NestJS、Slim、Django、Laravel][Flask、FastAPI、CodeIgniter、workerman],
   ..skill-row[資料庫][MySQL、PostgreSQL、Redis][MongoDB、Elasticsearch（搜尋）],
   ..skill-row[訊息佇列][RabbitMQ（AMQP）、Redis 佇列][Celery、RocketMQ、MQTT、Socket.IO],
@@ -108,8 +108,10 @@
 #v(0.2em)
 *擅長的事*
 - *大型舊系統的清理與重構*：在 8 年歷史、缺乏測試的系統中安全刪除大量下線程式，不破壞既有 API 合約。
+- *獨立從零建置*：一人完成架構、開發規範、API 與測試（NestJS＋PostgreSQL）。
 - *併發與資料一致性*：報名、結算、錢包與計分的同時操作，以交易與鎖設計資料流程，搶跑情境用自動化測試保證。
 - *高流量、快取與線上排查*：高流量產品的快取策略與資料庫調校；用 ELK 追 log 定位線上問題並 hotfix。
+- *資料同步與統計*：排程增量同步與 upsert；在沒有 BI 團隊時，由後端產出每日彙總統計與報表。
 - *帶人與團隊流程*（恆遠期間）：擔任小組負責人，分配工作、code review、協調其他組別，並推動程式碼規範。
 - *需求釐清與跨職能溝通*：規格不完整或常改時，先整理成 API 合約與問題清單和 PM 對齊；既有功能不透明時，整理出資料流程，用非技術的語言說明給產品與 QA。
 
@@ -127,7 +129,7 @@
 
 #job[#co("恆遠科技", "恒遠科技/恒遠科技.md")][資深後端工程師／小組負責人][2022 年 4 月 – 2024 年 2 月]
 - #proj("影音串流平台", "恒遠科技/projects/影音串流平台/README.md")：主要開發者（Python、Django、MySQL、Redis、MongoDB），尖峰約 2,300 rps；負責快取策略、#ref("讀寫分離與分表等資料庫設計", "恒遠科技/projects/影音串流平台/features/資料庫優化.md")、#ref("API 優化", "恒遠科技/projects/影音串流平台/features/api優化.md")、#ref("高流量遊戲排行榜", "恒遠科技/projects/影音串流平台/features/遊戲排行榜.md")、#ref("競標系統", "恒遠科技/projects/影音串流平台/features/競標系統.md")、HLS 加密串流、後台 2FA。
-- #proj("大量第三方串接", "恒遠科技/projects/影音串流平台/README.md")：數十家支付服務商（約 180 個支付通道）、3 家遊戲商 API（PG、OB、瓦力）與簡訊服務；把多家雲端儲存（S3、COS、KS3、B2）的上傳封裝成統一介面，呼叫端不需知道廠商細節。
+- #proj("大量第三方串接", "恒遠科技/projects/影音串流平台/README.md")：數十家支付服務商（約 180 個支付通道）、3 家遊戲商與簡訊服務；多家雲端儲存封裝成統一介面。
 - #proj("測試與重構", "恒遠科技/projects/影音串流平台/features/測試.md")：團隊單元測試大多由我補齊，並以 TDD #ref("重構既有模組", "恒遠科技/projects/影音串流平台/features/refactor.md")；用 ELK 追 log 排查與優化線上問題。
 
 #job[早期經歷][後端工程師][2018 年 11 月 – 2022 年 2 月]
